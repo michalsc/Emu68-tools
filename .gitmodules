@@ -22,3 +22,6 @@
 [submodule "WiFiPi.device"]
 	path = WiFiPi.device
 	url = https://github.com/michalsc/WiFiPi.device.git
+[submodule "FPUTest"]
+	path = FPUTest
+	url = https://github.com/michalsc/FPUTest.git
