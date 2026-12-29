@@ -45,7 +45,7 @@ jobs:
 
     - name: Install
       shell: bash
-      run: cmake --install ${{runner.workspace}}/build
+      run: cmake --build ${{runner.workspace}}/build --config $BUILD_TYPE --target install
 
     - name: Archive
       shell: bash
@@ -84,4 +84,3 @@ jobs:
         draft: true
         files: ${{runner.workspace}}/uploads/*.zip
         fail_on_unmatched_files: true
-        
