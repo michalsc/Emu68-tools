@@ -17,12 +17,16 @@ Authored by Michal Schulz:
 - SetClockI2C
 - WiFiPi.device
 
-Contriutions by Philippe CARPENTIER:
+Contributions by Philippe CARPENTIER:
 - Emu68Reset
 - Emu68Info
 - Emu68EDID
 - WaitUntilConnected
 - ListDeviceTree
+- VideoCore.card
+
+Contributions by Claude Schwarz:
+- WiFiPi.device
 
 Apart from the tools listed above, the archive contains the SDK (headers
 and SFD files) for resources and/or libraries used in combination with
