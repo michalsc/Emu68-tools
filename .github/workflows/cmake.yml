@@ -8,29 +8,24 @@ env:
 
 jobs:
   build:
-    # The CMake configure and build commands are platform agnostic and should work equally
-    # well on Windows or Mac.  You can convert this to a matrix build if you need
-    # cross-platform coverage.
-    # See: https://docs.github.com/en/actions/configuring-and-managing-workflows/configuring-a-workflow#configuring-a-build-matrix
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
       image: amigadev/crosstools:m68k-amigaos
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with: 
         submodules: 'true'
     # - run: cd Emu68Contribs && git checkout main && git pull --allow-unrelated-histories
 
     - name: Whitelist the repo
-      # Some projects don't allow in-source building, so create a separate build directory
-      # We'll use this as our working directory for all subsequent commands
+      # The workspace may belong to another user than the one in the container, git refuses to work with it then
       run: |
         git config --global --add safe.directory $GITHUB_WORKSPACE
 
     - name: Create Build Environment
-      # Some projects don't allow in-source building, so create a separate build directory
-      # We'll use this as our working directory for all subsequent commands
+      # Do not use these directories as working-directory. In a container the runner translates the path there
+      # (/home/runner/work/... to /__w/...), but not in the scripts, so it would be a different directory
       run: |
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends python3-mpmath
@@ -41,9 +36,6 @@ jobs:
       # Use a bash shell so we can use the same syntax for environment variable
       # access regardless of the host operating system
       shell: bash
-      # Note the current convention is to use the -S and -B options here to specify source 
-      # and build directories, but this is only available with CMake 3.13 and higher.  
-      # The CMake binaries on the Github Actions machines are (as of this writing) 3.12
       run: cmake -B${{runner.workspace}}/build -S$GITHUB_WORKSPACE -DM68K_CPU=custom -DM68K_FPU=custom -DM68K_CRT=custom -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_INSTALL_PREFIX:PATH=${{runner.workspace}}/install
 
     - name: Build
@@ -53,39 +45,43 @@ jobs:
 
     - name: Install
       shell: bash
-      # Create ARIX directory structure and generate initrd file
-      run: cmake --build ${{runner.workspace}}/build --config $BUILD_TYPE --target install
+      run: cmake --install ${{runner.workspace}}/build
 
     - name: Archive
       shell: bash
       run: cd ${{runner.workspace}}/install && zip -r ./Emu68-tools.zip . 
 
     - name: Move archive
+      # From the directory inside of the container to the one where the upload action looks for it, see above
       shell: bash
       working-directory: ${{runner.workspace}}/
       run: mv -fv ${{runner.workspace}}/install/Emu68-tools.zip . 
 
     - name: Upload Artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: emu68-archive
         path: ${{runner.workspace}}/Emu68-tools.zip
-        retention-days: 2
+        if-no-files-found: error
+        retention-days: 5
 
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
-    if: github.ref_type == 'tag'
+    if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
     steps:
     - name: Download Artifact
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v7
       with:
         name: emu68-archive
         path: ${{runner.workspace}}/uploads
     
     - name: Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
-        files: "${{runner.workspace}}/uploads/**"
+        draft: true
+        files: ${{runner.workspace}}/uploads/*.zip
+        fail_on_unmatched_files: true
+        
