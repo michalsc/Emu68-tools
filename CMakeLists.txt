@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14.0)
-project(Emu68-tools VERSION 26.0.0)
+project(Emu68-tools VERSION 26.1.0)
 
 add_subdirectory(devicetree.resource)
 add_subdirectory(mailbox.resource)
@@ -8,6 +8,7 @@ add_subdirectory(gic400.library)
 add_subdirectory(i2c.library)
 add_subdirectory(SetClockI2C)
 add_subdirectory(EmuControl)
+add_subdirectory(MakeMMUConfig)
 add_subdirectory(FPUTest)
 add_subdirectory(VideoCore.card)
 add_subdirectory(WiFiPi.device)
@@ -20,6 +21,7 @@ add_custom_target(Emu68-tools ALL
         mailbox.resource
         unicam.resource
         i2c.library
+        MakeMMUConfig
         SetClockI2C
         VideoCore.card
         WiFiPi.device

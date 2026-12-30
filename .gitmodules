@@ -25,3 +25,6 @@
 [submodule "FPUTest"]
 	path = FPUTest
 	url = https://github.com/michalsc/FPUTest.git
+[submodule "MakeMMUConfig"]
+	path = MakeMMUConfig
+	url = https://github.com/michalsc/MakeMMUConfig.git

@@ -16,6 +16,8 @@ Authored by Michal Schulz:
 - VideoCore.card
 - SetClockI2C
 - WiFiPi.device
+- FPUTest
+- MakeMMUConfig
 
 Contributions by Philippe CARPENTIER:
 - Emu68Reset
